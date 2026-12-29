@@ -11,11 +11,11 @@ What happens as you scroll
   the brochure ranges, recognition and contact.
   The cane at the side fills green as you go and puts out a leaf at each part, full at "Growing Beyond Boundaries".
   The menu button and your social links sit beside the logo at the top left; the button turns into a close
-  button. On phones the social links appear beside it when the menu is open. Further down the page the whole
-  row gets a dark backing and stays in place at the top left, whichever way you scroll.
+  button. On phones the social links appear beside it when the menu is open. Once the logo has arrived there, the whole
+  row sits in a dark box and stays in place for the rest of the page, whichever way you scroll.
   Under "What we do", each name shows one of your photos through a row of bamboo canes. To change a photo,
   search index.html for data-shot.
-  Your bamboo grove video runs behind "Have an idea on your mind?".
+  Your bamboo grove video runs behind "Have an idea in mind?".
   On phones and tablets, up and down buttons sit at the bottom right while the film is on screen. A tap
   carries it to the next piece and rests there; held down, it goes on from piece to piece, waiting on each
   as long as its words take to read. Touching anywhere else stops it. To change the speed, edit PACE (the

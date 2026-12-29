@@ -65,7 +65,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 .title .lockup{display:block;width:min(560px,86vw);height:auto;transform-origin:0 0}
 .lockup{display:block;height:auto}
 @keyframes lit{from{opacity:0;translate:0 14px}}
-.tag{margin:14px 0 0;font-family:var(--italic);font-style:italic;font-size:var(--t1);color:var(--paper);text-shadow:0 1px 14px rgba(5,9,6,.7)}
+.tag{margin:14px 0 0;font-family:var(--italic);font-style:italic;font-size:var(--t1);color:#F0682C;text-shadow:0 1px 14px rgba(5,9,6,.7)}
 
 /* without the scrolling film (less motion, data saver, no script): the same story as an ordinary page */
 :root:not(.show):not(.intro) .film-pin{display:flex;flex-direction:column}
@@ -442,7 +442,7 @@ html:not(.js) .map-lock{display:none}
 
 
 /* ---------- the top left: logo, menu, social links ---------- */
-.bar{position:fixed;left:clamp(6px,1.2vw,20px);top:6px;z-index:30;display:flex;align-items:center;padding:6px 8px 6px 8px;border-radius:20px;transform-origin:0 0;pointer-events:none;transition:background-color .35s,box-shadow .35s,translate .45s var(--ease),scale .45s var(--ease)}
+.bar{position:fixed;left:clamp(6px,1.2vw,20px);top:6px;z-index:30;display:flex;align-items:center;padding:6px 8px 6px 8px;border-radius:20px;scale:.84;transform-origin:0 0;pointer-events:none;transition:background-color .35s,box-shadow .35s}
 .bar-logo{display:block;width:clamp(98px,11vw,160px);flex:none;border-radius:8px}
 .bar-logo .lockup{width:100%;height:auto}
 .burger{position:relative;flex:none;width:46px;height:46px;margin-left:clamp(10px,1.4vw,22px);border-radius:50%;border:1px solid rgba(243,242,236,.3);background:rgba(12,17,13,.42);color:var(--bone);-webkit-tap-highlight-color:transparent}
@@ -478,8 +478,8 @@ main :where(a,button),footer :where(a,button){scroll-margin-top:100px}
 html:not(.js) .bar{position:absolute}
 html:not(.js) .bar-logo{display:none}
 html:not(.js) .bar-social{position:static;translate:none;margin-left:0;padding-left:0;border:0}
-/* once the film is behind, it sits on its own dark plate, a little smaller, and stays there */
-.bar.solid{background:rgba(15,19,15,.93);box-shadow:0 12px 30px rgba(0,0,0,.2);scale:.84;pointer-events:auto}
+/* once the logo has arrived it sits in its own dark box for good, so words never run into it */
+.bar.solid{background:rgba(15,19,15,.95);box-shadow:0 12px 30px rgba(0,0,0,.2);pointer-events:auto}
 
 /* ---------- menu and picture viewer ---------- */
 dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;color:var(--bone)}
@@ -564,13 +564,12 @@ html.light .menu.open{clip-path:none;opacity:1;transition:opacity .25s}
   .pick[aria-pressed=true]::after{width:44px}
   .notes{grid-column:1/-1;grid-row:auto;margin-top:6px;border-top:0}
   .services .h2{font-size:var(--t3)}
-  .bar{left:4px;top:4px;padding:6px}
+  .bar{left:4px;top:4px;padding:6px;scale:.9}
   .burger{width:44px;height:44px;margin-left:8px}
   .bar-social{position:absolute;left:100%;top:50%;translate:0 -50%;margin-left:0;padding:0;border:0;gap:0}
   .social{width:40px;height:44px}
   .js .bar:not(.open) .bar-social li{opacity:0;visibility:hidden;translate:-14px 0;pointer-events:none}
   .js .bar:not(.open) .social{pointer-events:none}
-  .bar.solid{scale:.9}
   .wall{columns:2;column-gap:10px}
   .wall li{margin-bottom:10px}
   .ranges ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}

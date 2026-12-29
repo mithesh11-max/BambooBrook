@@ -73,14 +73,16 @@
   const lockup = $('.lockup', title);
   const bar = $('.bar'), barLogo = $('.bar-logo'), burger = $('.burger'), menu = $('.menu'), viewer = $('.viewer');
   const menuOpen = () => menu.classList.contains('open');
-  let flight = null;
+  let flight = null, headFoot = 0;
   function measureTitle() {
     put(lockup, 'transform', '');
     if (!playing()) { flight = null; return; }
-    const w = barLogo.offsetWidth;
+    const small = parseFloat(getComputedStyle(bar).scale) || 1;           /* the header is drawn a little small */
+    headFoot = bar.offsetTop + bar.offsetHeight * small;
+    const w = barLogo.offsetWidth * small;
     /* offsets, not the box on screen: the fade-in may still be moving it */
     const bw = lockup.offsetWidth, bh = lockup.offsetHeight;
-    flight = { x: lockup.offsetLeft, y: lockup.offsetTop, w: bw, h: bh, k: w / bw, left: bar.offsetLeft + barLogo.offsetLeft, top: bar.offsetTop + barLogo.offsetTop };
+    flight = { x: lockup.offsetLeft, y: lockup.offsetTop, w: bw, h: bh, k: w / bw, left: bar.offsetLeft + barLogo.offsetLeft * small, top: bar.offsetTop + barLogo.offsetTop * small };
   }
   function drawTitle(t) {
     const f = flight;
@@ -95,25 +97,18 @@
   }
 
   /* The header. While the title is in the middle there is nothing up there; the menu and links unfurl as it
-     arrives, and the flying logo hands over to the header's own. After the film it gets a dark plate and
-     stays put for the rest of the page. */
+     arrives, and the flying logo hands over to the header's own, in a dark box that stays for the rest of
+     the page. */
   const hero = $('.hero');
   let landing = 0;
   function drawBar(r) {
     const on = menuOpen();
-    let ready, landed, past;
-    if (r) {
-      ready = landing > .84;
-      landed = landing >= .999;
-      past = r.bottom < 90;
-    } else {                                     /* without the film the header is simply there */
-      ready = true;
-      landed = past = hero.getBoundingClientRect().bottom < 70;
-    }
+    const ready = r ? landing > .84 : true;                                /* without the film it is simply there */
+    const landed = r ? landing >= .999 : hero.getBoundingClientRect().bottom < 70;
     bar.classList.toggle('plain', !r);
     bar.classList.toggle('in', ready || on);
     bar.classList.toggle('docked', landed || on);
-    bar.classList.toggle('solid', past && !on);
+    bar.classList.toggle('solid', !on && (landed || (!r && scrollY > 8)));
     title.classList.toggle('landed', !!r && landed);
   }
 
@@ -130,6 +125,19 @@
       dim = Math.max(dim, c.dataset.tone === 'studio' ? o * .35 : o);
     }
     return dim;
+  }
+
+  /* as the film slides away, its words fade out one by one before they can reach the header */
+  const capParts = caps.map(c => [c, $$(':scope > h2, :scope > p, :scope > .join', c)]);
+  function clearHeader(r) {
+    const rise = pin.offsetHeight - r.bottom;
+    for (const [c, parts] of capParts) {
+      const leaving = rise > 0 && c.style.visibility === 'visible';
+      for (const el of parts) {
+        const o = leaving ? clamp((c.offsetTop + el.offsetTop - rise - headFoot - 4) / 48) : 1;
+        put(el, 'opacity', o < 1 ? o.toFixed(2) : '');
+      }
+    }
   }
 
   /* the cane at the edge: it fills as the story goes, and each ring puts out a leaf when it is reached.
@@ -220,6 +228,16 @@
   let at = 0, shownShape = shapes[0], fromShape = shapes[0], fromEcho = shapes[0], shownEcho = shapes[0];
   let turned = -1e9, typing = null, held = 0, seen = false, paused = false, before = 0;
 
+  /* the sentence on screen: a greyed opening (not every sentence has one) and the words that follow it */
+  const leadEl = $('.lead', why), whole = b => (b.dataset.lead + ' ' + b.dataset.words).trim();
+  let line = whole(tabs[0]), lead = tabs[0].dataset.lead;
+  function say(text, opening) {
+    line = text; lead = opening;
+    const n = opening.length;
+    leadEl.textContent = text.slice(0, n);
+    tw.textContent = text.slice(n ? n + 1 : 0);
+  }
+
   function choose(k, now) {
     if (k === at) { held = 0; return; }
     at = k; held = 0;
@@ -228,12 +246,13 @@
     photos.forEach((x, i) => x.classList.toggle('on', i === k));
     said.textContent = b.dataset.cap;
     if (calm) {
-      tw.textContent = b.dataset.words; sub.textContent = b.dataset.sub;
+      say(whole(b), b.dataset.lead); sub.textContent = b.dataset.sub;
       window_.setAttribute('d', b.dataset.shape); echo.setAttribute('d', b.dataset.shape);
       return;
     }
     fromShape = shownShape; fromEcho = shownEcho; turned = now;
-    typing = { old: tw.textContent, next: b.dataset.words, start: now };
+    const same = lead && lead === b.dataset.lead;      /* a shared opening stays while the rest is retyped */
+    typing = { old: line, was: lead, next: whole(b), lead: b.dataset.lead, keep: same ? Math.min(line.length, lead.length + 1) : 0, start: now };
     sub.classList.add('swap');
     setTimeout(() => { sub.textContent = tabs[at].dataset.sub; sub.classList.remove('swap'); }, 360);
   }
@@ -252,10 +271,10 @@
     /* rub out the old words, then type the new ones */
     if (typing) {
       const gone = Math.floor((now - typing.start) / ERASE), left = typing.old.length - gone;
-      if (left > 0) tw.textContent = typing.old.slice(0, left);
+      if (left > typing.keep) say(typing.old.slice(0, left), typing.was);
       else {
-        const n = Math.floor((now - typing.start - typing.old.length * ERASE) / TYPE);
-        tw.textContent = typing.next.slice(0, n);
+        const n = typing.keep + Math.floor((now - typing.start - (typing.old.length - typing.keep) * ERASE) / TYPE);
+        say(typing.next.slice(0, n), typing.lead);
         if (n >= typing.next.length) typing = null;
       }
     } else if (!paused) {
@@ -615,6 +634,7 @@
         put(pin, '--in', ease(range(t, .06, .72)).toFixed(3));
         put(pin, '--cue', (1 - range(t, 0, .16)).toFixed(3));
         put(pin, '--dim', drawWords(p).toFixed(2));
+        clearHeader(r);
         drawStalk(p);
         if (on && reel.draw(p)) pin.classList.add('rolling');
         placeGrab(on ? p : 1, t);
