@@ -9,13 +9,23 @@ What happens as you scroll
   another: a chair, a table, a shelf, a sofa, a bed, a gazebo at sunset and a cottage whose lamps come on.
   Then: why bamboo (with your film), products and services, your work photos, furniture and products,
   the brochure ranges, recognition and contact.
-  The cane at the side fills green as you go and puts out a leaf at each part, full at "Join the movement".
+  The cane at the side fills green as you go and puts out a leaf at each part, full at "Growing Beyond Boundaries".
+  The menu button and your social links sit beside the logo at the top left; the button turns into a close
+  button. On phones the social links appear beside it when the menu is open. Further down the page the whole
+  row gets a dark backing and stays in place at the top left, whichever way you scroll.
+  Under "What we do", each name shows one of your photos through a row of bamboo canes. To change a photo,
+  search index.html for data-shot.
   Your bamboo grove video runs behind "Have an idea on your mind?".
+  On phones and tablets, up and down buttons sit at the bottom right while the film is on screen. A tap
+  carries it to the next piece and rests there; held down, it goes on from piece to piece, waiting on each
+  as long as its words take to read. Touching anywhere else stops it. To change the speed, edit PACE (the
+  movement) or WORD (the reading time) in assets/js/main.js.
   Scrolling back up reverses the film.
 
 The logo and the map
-  * The logo is assets/img/logo.svg: your mark, with the name set in the site's title typeface. The end of
-    the brook was cut off in the picture you sent, so it is drawn on to a point; check it against your file.
+  * The logo is assets/img/logo.svg, traced from the picture you sent. That picture was cut off on the right,
+    so the last "o" is rebuilt from the one before it and the two ends of the brook are drawn on to a point.
+    If you have the original logo file (SVG, AI or a large PNG), use it in place of this one.
   * The map shows the Bangalore office only, on your Google listing "BambooBrook Crafts Pvt Ltd". It needs a
     connection, and stays still until clicked so that scrolling the page does not get caught in it.
 
@@ -32,15 +42,16 @@ The grove video (assets/video)
     visitors who ask for less motion or to save data. Please make sure you have the right to use the clip.
 
 Please check before going live
-  * Facebook: no Facebook page is linked on bamboobrook.com, so its icon says "Coming soon". In index.html,
+  * Facebook: no Facebook page is linked on bamboobrook.com, so its icon is dimmed and says "coming soon" when
+    pointed at or tapped. In index.html,
     search for "social off" and replace that span with a link to your page.
-  * "3+1+1+1" sofa set number 3 repeats the sizes of the "2+1+1+1" set on the old site, and the tall rack
-    repeats the short rack's size. Those two sizes are left out here.
+  * Furniture and building pieces are marked "Custom size". Lamps, wall hangers, the coat hanger, the tray
+    and the flower pot have no size line. Check that every "Custom size" is something you do make to order.
   * The film "Bamboo Walks With Us" plays inside the page from a web address (your host, or a local
     server). If index.html is opened straight from a folder, it opens on YouTube instead.
   * The brochure also gives +91 97405 83142 and bambooscare@gmail.com; only the website's own number and
     email are used.
-  * The WhatsApp button opens +91 9080 654 525. Check that this number is on WhatsApp.
+  * The WhatsApp icon at the top left opens +91 9080 654 525. Check that this number is on WhatsApp.
 
 Good to know
   * Your work and product photos and the brochure PDF load from bamboobrook.com; they are not in this zip.

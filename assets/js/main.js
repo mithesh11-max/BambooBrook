@@ -71,15 +71,16 @@
 
   /* the logo: large in the middle of the opening, carried to the top left as the film begins */
   const lockup = $('.lockup', title);
+  const bar = $('.bar'), barLogo = $('.bar-logo'), burger = $('.burger'), menu = $('.menu'), viewer = $('.viewer');
+  const menuOpen = () => menu.classList.contains('open');
   let flight = null;
   function measureTitle() {
     put(lockup, 'transform', '');
     if (!playing()) { flight = null; return; }
-    const w = Math.min(168, Math.max(112, pin.clientWidth * .12));
-    const pad = Math.min(30, Math.max(12, pin.clientWidth * .018));
+    const w = barLogo.offsetWidth;
     /* offsets, not the box on screen: the fade-in may still be moving it */
     const bw = lockup.offsetWidth, bh = lockup.offsetHeight;
-    flight = { x: lockup.offsetLeft, y: lockup.offsetTop, w: bw, h: bh, k: w / bw, left: pad, top: 10 };
+    flight = { x: lockup.offsetLeft, y: lockup.offsetTop, w: bw, h: bh, k: w / bw, left: bar.offsetLeft + barLogo.offsetLeft, top: bar.offsetTop + barLogo.offsetTop };
   }
   function drawTitle(t) {
     const f = flight;
@@ -91,6 +92,29 @@
     /* carried by the graphics chip while in flight, then drawn sharp again where it lands */
     put(lockup, 'willChange', t > 0 && t < 1 ? 'transform' : '');
     put(lockup, 'transform', t > 0 ? `translate(${(cx - f.w * s / 2 - f.x).toFixed(2)}px,${(cy - f.h * s / 2 - f.y).toFixed(2)}px) scale(${s.toFixed(4)})` : '');
+  }
+
+  /* The header. While the title is in the middle there is nothing up there; the menu and links unfurl as it
+     arrives, and the flying logo hands over to the header's own. After the film it gets a dark plate and
+     stays put for the rest of the page. */
+  const hero = $('.hero');
+  let landing = 0;
+  function drawBar(r) {
+    const on = menuOpen();
+    let ready, landed, past;
+    if (r) {
+      ready = landing > .84;
+      landed = landing >= .999;
+      past = r.bottom < 90;
+    } else {                                     /* without the film the header is simply there */
+      ready = true;
+      landed = past = hero.getBoundingClientRect().bottom < 70;
+    }
+    bar.classList.toggle('plain', !r);
+    bar.classList.toggle('in', ready || on);
+    bar.classList.toggle('docked', landed || on);
+    bar.classList.toggle('solid', past && !on);
+    title.classList.toggle('landed', !!r && landed);
   }
 
   /* the words beside each shape; returns how much shade the light words need */
@@ -329,17 +353,39 @@
   }));
 
   /* ------------------------------------------------------------ menu, and one viewer for every picture */
-  const menu = $('.menu'), viewer = $('.viewer');
   const hold = () => {
-    const on = menu.open || viewer.open;
+    const on = menuOpen() || viewer.open;
     root.style.overflow = on ? 'hidden' : '';
     if (lenis) lenis[on ? 'stop' : 'start']();
   };
-  [menu, viewer].forEach(d => d.addEventListener('close', hold));
+  viewer.addEventListener('close', hold);
   const show = d => { d.showModal(); hold(); };
-  if (menu.showModal) {
-    $('.menu-open').addEventListener('click', () => show(menu));
-    $('.menu-close').addEventListener('click', () => menu.close());
+  const behind = () => $$('body > main, body > footer, body > .glide, body > .skip');
+  function setMenu(open) {
+    if (open === menuOpen()) return;
+    if (open) {
+      halt();
+      const b = burger.getBoundingClientRect();
+      menu.style.setProperty('--ox', `${b.left + b.width / 2}px`);
+      menu.style.setProperty('--oy', `${b.top + b.height / 2}px`);
+      /* mark the part of the page being looked at */
+      const links = $$('a[href^="#"]', menu);
+      let here = links[0];
+      for (const a of links) { const t = $(a.getAttribute('href')); if (t && t.getBoundingClientRect().top < innerHeight * .45) here = a; }
+      links.forEach(a => a === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    } else if (menu.contains(document.activeElement)) burger.focus({ preventScroll: true });
+    menu.classList.toggle('open', open);
+    bar.classList.toggle('open', open);
+    menu.inert = !open;
+    behind().forEach(el => (el.inert = open));
+    burger.setAttribute('aria-expanded', String(open));
+    hold();
+    dirty = true;
+  }
+  menu.inert = true;
+  burger.addEventListener('click', () => setMenu(!menuOpen()));
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && menuOpen()) { setMenu(false); burger.focus({ preventScroll: true }); } });
+  if (viewer.showModal) {
     let set = [], at = 0;
     const vImg = $('figure img', viewer);
     const paint = i => {
@@ -371,6 +417,39 @@
     });
   }
 
+  /* ------------------------------------------------------------ what we do: a name, and its picture in the canes */
+  const canes = $('.canes');
+  if (canes) {
+    const picks = $$('.pick'), notes = $$('.note'), said = $('figcaption', canes), slices = $$('.slice', canes);
+    let wanted = 0;
+    const choose = k => {
+      if (k === wanted) return;
+      wanted = k;
+      picks.forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
+      notes.forEach((n, i) => n.classList.toggle('on', i === k));
+      const { shot, pos, alt } = picks[k].dataset;
+      const ahead = new Image();
+      /* the new picture grows up cane by cane, over the old one, once it has arrived */
+      ahead.onload = ahead.onerror = () => {
+        if (wanted !== k) return;
+        said.textContent = alt;
+        for (const slice of slices) {
+          const img = new Image();
+          img.alt = ''; img.className = 'next'; img.style.objectPosition = pos; img.src = shot;
+          const under = [...slice.children];
+          slice.append(img);
+          setTimeout(() => under.forEach(o => o.remove()), 1200);
+        }
+      };
+      ahead.src = shot;
+    };
+    picks.forEach((b, i) => {
+      b.addEventListener('click', () => choose(i));
+      b.addEventListener('focus', () => choose(i));
+      b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') choose(i); });
+    });
+  }
+
   /* ------------------------------------------------------------ in-page links */
   document.addEventListener('click', ev => {
     const a = ev.target.closest('a[href^="#"]');
@@ -378,12 +457,134 @@
     const to = $(a.getAttribute('href'));
     if (!to) return;
     ev.preventDefault();
-    if (menu.open) { menu.close(); hold(); }
+    setMenu(false);
     if (lenis) { lenis.start(); lenis.scrollTo(to, { duration: 1.4 }); } else to.scrollIntoView();
     history.replaceState(null, '', a.getAttribute('href'));
     if (a.classList.contains('skip')) { to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); }
   });
-  const toMenu = $('.to-menu');
+
+  /* ------------------------------------------------------------ up and down buttons, on touch screens
+     A tap carries the film on to the next finished piece and rests there, its title in view. Held down, it goes
+     on from piece to piece, waiting on each. The pace is set in film pictures a second, so the movement
+     is even: unhurried through the changes, and the same on every screen size. */
+  const PACE = 30;                     /* about two and a half seconds for one piece to become the next */
+  const OPENING = 17;                  /* the title's short flight is taken more gently */
+  const WORD = 260, LEAST = 1800, MOST = 5500;   /* held down: it waits on each piece as long as its words take to read */
+  let ride = null;                     /* the film while a button is moving it */
+  let drive = () => {}, halt = () => {}, dress = () => {};
+
+  if (playing() && matchMedia('(pointer: coarse)').matches) {
+    const pad = $('.glide'), [up, down] = $$('button', pad);
+    const P = window.BB_FILM.p, last = P.length - 1;
+    /* film positions and picture numbers, either way */
+    const picture = p => {
+      let a = 0, b = last;
+      while (b - a > 1) { const m = (a + b) >> 1; if (P[m] <= p) a = m; else b = m; }
+      return a + clamp((p - P[a]) / (P[b] - P[a] || 1));
+    };
+    const position = x => { const a = Math.min(last - 1, Math.floor(x)); return lerp(P[a], P[a + 1], x - a); };
+    /* where it rests: the opening title, the tied bundle (before the ropes give), each piece, and the lit cottage */
+    const marks = [0, .05, ...stops.slice(1, -1), 1].map(picture);
+    const beyond = (x, way) => (way > 0 ? marks.find(m => m > x + 6) : [...marks].reverse().find(m => m < x - 6));
+    const current = () => picture(atScroll(scrollY - filmTop()));
+    /* the words on show there, less the second or so they are already in view on the way in and out */
+    const rest = x => {
+      const p = position(x), cap = caps.find(c => p >= +c.dataset.from && p <= +c.dataset.to);
+      const words = cap ? $$('h2, p', cap).reduce((n, el) => n + el.textContent.trim().split(/\s+/).length, 0) : 0;
+      return clamp(words * WORD - 1200, LEAST, MOST);
+    };
+    let press = null, before = 0, shownPad = null;
+
+    halt = () => {
+      if (!ride) return;
+      ride = null; dirty = true;
+      up.classList.remove('going'); down.classList.remove('going');
+    };
+    function go(way) {
+      /* a second tap the same way asks for one piece further */
+      if (ride && ride.way === way) {
+        const further = beyond(ride.goal, way);
+        if (further !== undefined) { ride.goal = further; ride.until = 0; }
+        return;
+      }
+      const x = ride ? ride.x : current();
+      const goal = beyond(x, way);
+      if (goal === undefined) {
+        halt();
+        if (way > 0) $('#why').scrollIntoView({ behavior: 'smooth' });      /* after the cottage, on to the page */
+        return;
+      }
+      ride = { x, way, goal, v: 0, until: 0, rested: null, y: scrollY, p: position(x) };
+      before = 0;
+      up.classList.toggle('going', way < 0); down.classList.toggle('going', way > 0);
+    }
+
+    drive = now => {
+      if (!ride) return;
+      /* if the page was moved some other way, leave it to the visitor */
+      if (Math.abs(scrollY - ride.y) > 6) { halt(); return; }
+      const dt = before ? Math.min(.05, (now - before) / 1000) : 1 / 60; before = now;
+      if (ride.until) {                        /* waiting on a piece while the button is held */
+        if (now < ride.until) return;
+        const next = beyond(ride.x, ride.way);
+        if (next === undefined || !press) { halt(); return; }
+        ride.goal = next; ride.until = 0;
+      }
+      const cruise = Math.min(ride.x, ride.goal) < marks[1] - 1 ? OPENING : PACE;
+      const left = Math.max(0, (ride.goal - ride.x) * ride.way);
+      /* ease away, hold the pace, ease in to rest */
+      ride.v = Math.min(cruise, ride.v + cruise / .45 * dt, Math.sqrt(2 * cruise / .7 * left) + 3);
+      ride.x += ride.way * Math.min(left, ride.v * dt);
+      const there = (ride.goal - ride.x) * ride.way < .3;
+      if (there) ride.x = ride.goal;
+      ride.p = position(ride.x);
+      scrollTo(0, filmTop() + scrollFor(ride.p));
+      ride.y = scrollY;
+      if (there) {
+        if (press) { ride.until = now + rest(ride.x); ride.v = 0; ride.rested = ride.x; }
+        else halt();
+      }
+    };
+
+    function release() {
+      if (!press) return;
+      const held = performance.now() - press.at > 450;
+      press = null;
+      if (!ride || !held) return;              /* a tap: it finishes the step it was asked for */
+      if (ride.until) { halt(); return; }
+      /* let go just after it set off from a piece: settle right there; otherwise finish the move to the next */
+      if (ride.rested !== null && Math.abs(ride.x - ride.rested) < 7) ride.goal = ride.x + ride.way * Math.min(3, Math.abs(ride.goal - ride.x));
+    }
+    [[up, -1], [down, 1]].forEach(([b, way]) => {
+      b.addEventListener('pointerdown', ev => {
+        if (ev.button > 0 || b.getAttribute('aria-disabled') === 'true') return;
+        ev.preventDefault();
+        try { b.setPointerCapture(ev.pointerId); } catch (err) { /* the finger has already gone */ }
+        press = { at: performance.now() };
+        go(way);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, release));
+      b.addEventListener('click', ev => { if (ev.detail === 0 && b.getAttribute('aria-disabled') !== 'true') go(way); });  /* keys */
+      b.addEventListener('contextmenu', ev => ev.preventDefault());
+    });
+    /* a touch anywhere else, the wheel or a key stops it at once */
+    addEventListener('pointerdown', ev => { if (!pad.contains(ev.target)) halt(); }, { capture: true, passive: true });
+    addEventListener('wheel', () => halt(), { passive: true });
+    addEventListener('keydown', ev => { if (!pad.contains(ev.target)) halt(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { press = null; halt(); } });
+
+    /* the buttons are there while the film is on the screen */
+    dress = (r, p) => {
+      const on = r.top < 2 && r.bottom > innerHeight * .65;
+      const state = `${on}${p > .002}`;
+      if (state === shownPad) return;
+      shownPad = state;
+      pad.classList.toggle('on', on);
+      up.setAttribute('aria-disabled', String(!(p > .002)));
+      if (!on && !press) halt();
+    };
+    root.classList.add('touch');
+  }
 
   /* ------------------------------------------------------------ one loop */
   let lastY = -1, then = performance.now(), shown = null, last = '';
@@ -392,20 +593,24 @@
     const moved = dirty || scrollY !== lastY;
     lastY = scrollY;
     const run = playing() ? { r: film.getBoundingClientRect() } : null;
-    if (run) run.target = atScroll(-run.r.top);
-    if (moved) toMenu.hidden = !menu.showModal || (playing() && scrollY < flyRun() * .92);
+    /* while a button is driving, its own position is used: the browser rounds scrolling to whole pixels */
+    if (run) run.target = ride ? ride.p : atScroll(-run.r.top);
+    if (run && moved) dress(run.r, run.target);
+    if (moved && !run) drawBar(null);
     if (moved) drawDepth();
     drawWhy(now);
     if (run) {
       const { r, target } = run, on = r.bottom > 0 && r.top < innerHeight;
       /* Lenis already eases the scroll; without it, a light glide takes the steps out of a wheel */
-      if (shown === null || snap || window.__manual || lenis || Math.abs(target - shown) > .3 || Math.abs(target - shown) < .0003) shown = target;
+      if (shown === null || snap || window.__manual || lenis || ride || Math.abs(target - shown) > .3 || Math.abs(target - shown) < .0003) shown = target;
       else shown += (target - shown) * (1 - Math.exp(-dt * 18));
       const p = clamp(shown), t = clamp(shown / LANDED);
       const key = shown.toFixed(5);
       if (moved || snap || (on && key !== last)) {
         last = key; redraw = false;
         drawTitle(t);
+        landing = t;
+        drawBar(r);
         /* the bundle comes up out of the green while the title is on its way */
         put(pin, '--in', ease(range(t, .06, .72)).toFixed(3));
         put(pin, '--cue', (1 - range(t, 0, .16)).toFixed(3));
@@ -422,7 +627,7 @@
     }
     dirty = false;
   }
-  const loop = now => { if (lenis) lenis.raf(now); if (!document.hidden) frame(now); requestAnimationFrame(loop); };
+  const loop = now => { if (lenis) lenis.raf(now); if (!document.hidden) { drive(now); frame(now); } requestAnimationFrame(loop); };
   window.__draw = () => { dirty = true; shown = null; frame(performance.now(), true); };
   window.__untie = toggle;
   window.__reel = reel;
@@ -435,6 +640,7 @@
   }
   let lastW = root.clientWidth, lastH = innerHeight;
   addEventListener('resize', () => {
+    if (root.clientWidth !== lastW) halt();            /* turned on its side */
     /* phones resize when the address bar hides; only refit the page on a real change */
     if (root.clientWidth !== lastW || Math.abs(innerHeight - lastH) > 120) { lastW = root.clientWidth; lastH = innerHeight; layout(); }
     else if (playing()) { room = null; reel.resize(); measureTitle(); }
