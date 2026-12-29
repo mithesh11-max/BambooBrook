@@ -66,7 +66,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 .title .lockup{display:block;width:min(560px,86vw);height:auto;transform-origin:0 0}
 .lockup{display:block;height:auto}
 @keyframes lit{from{opacity:0;translate:0 14px}}
-.tag{margin:14px 0 0;font-family:'NexaBold','Montserrat Bold',sans-serif;font-weight:700;font-size:clamp(14px,4.3vw,var(--t1));color:#F0682C;text-shadow:0 1px 14px rgba(5,9,6,.7)}
+.tag{margin:14px 0 0;font-family:'Liberation Serif','Times New Roman',serif;font-weight:400;font-size:clamp(17px,5.2vw,calc(var(--t1) * 1.2));color:#F0682C;text-shadow:0 1px 14px rgba(5,9,6,.7)}
 
 /* without the scrolling film (less motion, data saver, no script): the same story as an ordinary page */
 :root:not(.show):not(.intro) .film-pin{display:flex;flex-direction:column}
@@ -549,7 +549,7 @@ html.light .menu.open{clip-path:none;opacity:1;transition:opacity .25s}
   .foot h2{margin-top:0}
 }
 @media (max-width:620px){
-  .why-h{font-size:clamp(3rem,16.4vw,6.4rem)}
+  .why-h{font-size:clamp(2.6rem,15.2vw,6rem)}
   .services{grid-template-rows:auto}
   .canes{grid-column:1/-1;grid-row:auto;width:min(calc(100% - 36px),420px,43svh);aspect-ratio:1/.98;margin-top:28px}
   .picks{grid-column:1/-1;grid-row:auto;justify-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:20px}

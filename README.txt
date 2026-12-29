@@ -22,10 +22,9 @@ What happens as you scroll
   movement) or WORD (the reading time) in assets/js/main.js.
   Scrolling back up reverses the film.
 
-The NexaBold line
-  * "Crafted from eco-friendly steel" is set to NexaBold in orange. NexaBold is paid (Fontfabric), so it
-    is not in this zip: send your licensed file to whoever builds the site, or follow the note in
-    assets/fonts. Until then Montserrat Bold stands in. Visitors with Nexa Bold installed see the real one.
+The orange line
+  * "Crafted from eco-friendly steel" is set in Liberation Serif, in orange (#f0682c). The font is free and
+    is packed with the site, so it looks the same on every device.
 
 The logo and the map
   * The logo is assets/img/logo.svg, traced from the picture you sent. That picture was cut off on the right,
@@ -84,5 +83,5 @@ How the film is made
   Stored as video (assets/film/video) and unpacked by the browser's own decoder as you scroll. A browser
   without that decoder shows still pictures instead. It does not need WebGL.
 
-Type: Libre Caslon, Libre Franklin and Montserrat (SIL Open Font Licence). NexaBold: see assets/fonts. Smooth scrolling: Lenis (MIT).
+Type: Libre Caslon, Libre Franklin and Liberation Serif (SIL Open Font Licence). Smooth scrolling: Lenis (MIT).
 Social marks: Simple Icons (CC0). Licences are in assets/licenses.
