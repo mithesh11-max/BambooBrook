@@ -4,7 +4,8 @@
   --line-dark:rgba(243,242,236,.17); --line-light:rgba(21,26,22,.2);
   --pad:clamp(20px,5.4vw,96px);
   --gap:clamp(16px,2.4vw,40px);
-  --room:clamp(96px,13vw,208px);                       /* the space around each part: generous on purpose */
+  --top:clamp(80px,6vw + 16px,112px);                  /* above each part: enough to clear the header */
+  --room:clamp(32px,4vw,68px);                         /* under each part: kept short */
   /* type scale: each step is one third larger than the one below */
   --t-1:.8125rem;
   --t0:clamp(1rem,.3vw + .93rem,1.125rem);
@@ -65,7 +66,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 .title .lockup{display:block;width:min(560px,86vw);height:auto;transform-origin:0 0}
 .lockup{display:block;height:auto}
 @keyframes lit{from{opacity:0;translate:0 14px}}
-.tag{margin:14px 0 0;font-family:var(--italic);font-style:italic;font-size:var(--t1);color:#F0682C;text-shadow:0 1px 14px rgba(5,9,6,.7)}
+.tag{margin:14px 0 0;font-family:'NexaBold','Montserrat Bold',sans-serif;font-weight:700;font-size:clamp(14px,4.3vw,var(--t1));color:#F0682C;text-shadow:0 1px 14px rgba(5,9,6,.7)}
 
 /* without the scrolling film (less motion, data saver, no script): the same story as an ordinary page */
 :root:not(.show):not(.intro) .film-pin{display:flex;flex-direction:column}
@@ -184,7 +185,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 
 /* =================================================================== why bamboo */
 /* the typed line grows and shrinks, so the browser must not hold the scroll to anything in here */
-.why{position:relative;overflow:hidden;overflow-anchor:none;padding:var(--room) var(--pad);isolation:isolate}
+.why{position:relative;overflow:hidden;overflow-anchor:none;padding:var(--top) var(--pad) var(--room);isolation:isolate}
 .why-h{font-size:var(--t5);line-height:.94}
 .why-h span{display:block;white-space:nowrap}
 .why-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);row-gap:64px;align-items:center}
@@ -232,8 +233,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 .video-play i{width:46px;height:46px;border-radius:50%;background:var(--bone) ;display:grid;place-items:center;transition:scale .45s var(--ease)}
 .video-play i::after{content:"";margin-left:3px;border-left:13px solid var(--ink);border-block:8px solid transparent}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
-  .why{padding-top:0}
-  .why-grid{min-height:100vh;min-height:100svh;align-content:center;padding:clamp(94px,16vh,128px) 0 clamp(24px,5vh,72px);row-gap:0}
+  .why-grid{row-gap:0}
   .why-type{grid-column:1/7}
   .why-h{font-size:clamp(46px,min(6.4vw,11.6vh),148px)}
   .typed{margin-top:clamp(16px,3.6vh,52px);font-size:clamp(23px,min(2.4vw,4.4vh),46px)}
@@ -249,7 +249,7 @@ h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.04;letter-spacing
 /* =================================================================== products and services */
 
 /* =================================================================== what we do: one window of canes, six things to look at */
-.services{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:var(--gap);align-content:start;padding:clamp(100px,min(9vw,16svh),176px) var(--pad) var(--room)}
+.services{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto 1fr;column-gap:var(--gap);align-content:start;padding:var(--top) var(--pad) var(--room)}
 .services .h2{grid-column:1/7;grid-row:1;max-width:12em;font-size:var(--t3)}
 .canes{grid-column:7/13;grid-row:1/4;align-self:start;position:relative;width:min(100%,640px,max(340px,80svh));justify-self:center;aspect-ratio:1/1.08}
 /* five canes; together they show one photograph */
@@ -287,9 +287,9 @@ html:not(.js) .note{grid-area:auto;opacity:1;visibility:visible;translate:none;m
 html:not(.js) .note h3{position:static;width:auto;height:auto;clip-path:none;font-size:var(--t2);margin-bottom:6px}
 
 /* =================================================================== our work */
-.work,.products{padding:var(--room) var(--pad)}
-.products .head{margin-bottom:clamp(32px,4vw,64px)}
-.head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);row-gap:20px;align-items:end;margin-bottom:clamp(48px,6.4vw,104px)}
+.work,.products{padding:var(--top) var(--pad) var(--room)}
+.products .head{margin-bottom:clamp(18px,2.4vw,36px)}
+.head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);row-gap:20px;align-items:end;margin-bottom:clamp(24px,3vw,44px)}
 .head .h2{grid-column:1/8}
 .head p{grid-column:9/13;color:var(--stone);max-width:28em}
 .paper .head p{color:var(--fern)}
@@ -304,7 +304,7 @@ html:not(.js) .note h3{position:static;width:auto;height:auto;clip-path:none;fon
 .shot:hover .stamped{scale:1.2}
 .wall figcaption{font-family:var(--italic);font-style:italic;color:var(--stone);padding-top:14px;transition:color .3s,translate .45s var(--ease)}
 .wall li:hover figcaption{color:var(--bone);translate:8px 0}
-.more{display:flex;width:max-content;margin:clamp(48px,6vw,88px) auto 0}
+.more{display:flex;width:max-content;margin:clamp(28px,3vw,44px) auto 0}
 html:not(.js) .more,html:not(.js) .chips,html:not(.js) .burger,html:not(.js) .copy{display:none}
 .js .grid:not(.open) .card:nth-child(n+14){display:none}
 
@@ -331,7 +331,7 @@ html:not(.js) .more,html:not(.js) .chips,html:not(.js) .burger,html:not(.js) .co
 .card em{font-style:normal;font-size:.8125rem;line-height:1.4;color:var(--fern)}
 
 /* =================================================================== the brochure */
-.ranges{margin-top:clamp(56px,6vw,96px);padding:clamp(26px,4vw,60px);border-radius:12px;background:var(--moss);color:var(--bone)}
+.ranges{margin-top:clamp(32px,3.6vw,56px);padding:clamp(26px,4vw,60px);border-radius:12px;background:var(--moss);color:var(--bone)}
 .ranges .h2{font-size:var(--t3)}
 .ranges ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px clamp(18px,2.2vw,32px);margin:clamp(24px,3vw,40px) 0 clamp(32px,4vw,56px)}
 .frame{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#F1F4ED}
@@ -343,7 +343,7 @@ html:not(.js) .more,html:not(.js) .chips,html:not(.js) .burger,html:not(.js) .co
 /* =================================================================== recognition */
 .honours{padding:var(--room) var(--pad)}
 .honours .h2{max-width:9em}
-.honours ul{margin-top:clamp(40px,5vw,80px)}
+.honours ul{margin-top:clamp(20px,2.8vw,44px)}
 .honours li a{display:grid;grid-template-columns:clamp(84px,8vw,116px) clamp(100px,10vw,156px) minmax(0,1fr);gap:clamp(16px,2.6vw,44px);align-items:center;padding:24px 0;border-top:1px solid var(--line-light);text-decoration:none;transition:border-color .3s}
 .honours li a:hover,.honours li a:focus-visible{border-color:var(--ink)}
 .honours img{width:100%;aspect-ratio:4/3;object-fit:contain;padding:4px;background:#fff;filter:saturate(.6);transition:rotate .5s var(--ease),scale .5s var(--ease),filter .4s}
@@ -355,7 +355,7 @@ html:not(.js) .more,html:not(.js) .chips,html:not(.js) .burger,html:not(.js) .co
 .honours em{font-style:normal;color:var(--fern)}
 
 /* =================================================================== contact */
-.contact{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-content:start;padding:var(--room) var(--pad)}
+.contact{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);align-content:start;padding:var(--top) var(--pad) var(--room)}
 .contact>*{grid-column:1/-1}
 /* the bamboo grove behind "Have an idea": it holds still on the screen while the words travel over it */
 .contact{position:relative;isolation:isolate}
@@ -399,12 +399,8 @@ html:not(.js) .map-lock{display:none}
 .map-lock:hover span,.map-lock:focus-visible span{background:var(--ink);translate:0 -3px}
 
 /* =================================================================== footer */
-.foot{background:var(--deeper);padding:var(--room) var(--pad) 48px}
+.foot{background:var(--deeper);padding:var(--room) var(--pad) 28px}
 .foot{overflow:hidden}
-.brand{display:flex;margin:0}
-.foot .brand{justify-content:center}
-.foot .brand .lockup{width:clamp(210px,22vw,320px)}
-.sign{margin-top:clamp(36px,5vw,80px)}
 .giant{display:block;width:100%;height:auto;overflow:visible;font-family:var(--head);fill:rgba(231,231,223,.11);user-select:none}
 .giant text{text-anchor:middle;font-size:150px}
 .giant.tall{display:none}
@@ -412,7 +408,7 @@ html:not(.js) .map-lock{display:none}
 .foot h2{position:relative;margin-top:-5.2vw;font-size:var(--t4);text-align:center;text-shadow:0 2px 14px rgba(15,19,15,.65)}
 .foot h2 span{display:block}
 .foot h2 span+span{color:var(--stone)}
-.base{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:clamp(72px,9vw,144px);padding-top:24px;border-top:1px solid var(--line-dark)}
+.base{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;margin-top:clamp(24px,3vw,48px);padding-top:20px;border-top:1px solid var(--line-dark)}
 .maker{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .maker p{font-size:var(--t-1);color:var(--stone)}
 .maker-link{display:inline-block;max-width:100%;padding:8px 12px;border-radius:3px;background:#fff;color:#0A0A0A;font-family:'Caslon Text',Georgia,serif;font-size:.8125rem;line-height:1.3;text-decoration:none;overflow-wrap:anywhere;transition:box-shadow .4s var(--ease),translate .3s var(--ease)}
@@ -541,7 +537,7 @@ html.light .menu.open{clip-path:none;opacity:1;transition:opacity .25s}
   .honours li a{grid-template-columns:76px minmax(0,1fr);gap:4px 16px}
   .honours img{grid-row:span 2;align-self:start}
   .contact .huge,.contact .ask{grid-column:1/-1}
-  .foot{padding-bottom:max(86px,calc(env(safe-area-inset-bottom) + 86px))}
+  .foot{padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 20px))}
   .base{flex-direction:column-reverse;align-items:flex-start}
   .rights{margin-right:0}
   .office,.office.blr,.map{grid-column:1/-1;grid-row:auto}
@@ -554,7 +550,7 @@ html.light .menu.open{clip-path:none;opacity:1;transition:opacity .25s}
 }
 @media (max-width:620px){
   .why-h{font-size:clamp(3rem,16.4vw,6.4rem)}
-  .services{grid-template-rows:auto;padding-top:84px}
+  .services{grid-template-rows:auto}
   .canes{grid-column:1/-1;grid-row:auto;width:min(calc(100% - 36px),420px,43svh);aspect-ratio:1/.98;margin-top:28px}
   .picks{grid-column:1/-1;grid-row:auto;justify-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:20px}
   .picks li{border-bottom:1px solid var(--line-light)}

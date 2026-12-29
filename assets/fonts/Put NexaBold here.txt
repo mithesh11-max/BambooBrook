@@ -1,0 +1,5 @@
+The orange line on the opening screen is set in NexaBold.
+NexaBold is a paid font by Fontfabric, so it is not packed with this site.
+Copy your licensed web font into this folder, name it NexaBold.woff2, and in assets/css/fonts.css
+add ,url(../fonts/NexaBold.woff2) after local('Nexa-Bold').
+Until then a similar free font, Montserrat Bold, is shown.
