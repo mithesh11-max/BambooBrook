@@ -582,3 +582,6 @@ html.light .menu.open{clip-path:none;opacity:1;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* a tile whose picture has not been put back yet */
+.awaited{display:none!important}

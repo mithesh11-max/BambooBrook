@@ -180,6 +180,28 @@
     motes.style.translate = `${(.5 - ev.clientX / innerWidth) * 36}px ${(.5 - ev.clientY / innerHeight) * 24}px`;
   }, { passive: true });
 
+  /* ------------------------------------------------------------ pictures still to be put back
+     These files were not recovered. Their tiles stay out of sight instead of showing a broken picture;
+     copy the real file into images/ and its tile returns by itself. */
+  const AWAITED = `project/7.jpg project/8.jpg project/22.jpeg project/25.jpeg project/26.jpeg
+    project/29.jpeg project/33.jpeg gallery/img-l-2.jpg gallery/img-l-3.jpg gallery/img-l-4.jpg
+    gallery/img-l-24.jpg gallery/img-l-25.jpg gallery/img-l-14.jpg gallery/img-l-16.jpg gallery/img-l-26.jpg
+    gallery/img-l-27.jpg gallery/img-l-35.jpg gallery/img-l-13.jpg gallery/img-l-32.jpg gallery/img-l-37.jpg
+    gallery/img-l-17.jpg gallery/img-l-30.jpg gallery/img-l-31.jpg gallery/img-l-36.jpg gallery/img-l-20.jpg
+    gallery/img-l-23.jpg certificate/3.jpeg certificate/4.jpeg`.split(/\s+/);
+  let recount = () => {};
+  for (const name of AWAITED) {
+    const src = `images/${name}`;
+    const img = $(`.wall img[src="${src}"], .card img[src="${src}"], .honours img[src="${src}"]`);
+    if (!img) continue;
+    const li = img.closest('li');
+    li.classList.add('awaited');
+    const probe = new Image();
+    probe.onload = () => { li.classList.remove('awaited'); recount(); };
+    probe.onerror = () => { li.parentElement.append(li); recount(); };     /* out of the way of the first rows */
+    probe.src = src;
+  }
+
   /* ------------------------------------------------------------ show more: photos and pieces */
   const wall = $('.wall'), wallMore = $('.wall-more');
   wallMore.addEventListener('click', () => {
@@ -193,20 +215,28 @@
   let kind = 'all', every = false;
   function paintGrid() {
     cards.forEach(c => { c.hidden = kind !== 'all' && c.dataset.kind !== kind; });
-    const lead = cards.find(c => !c.hidden);
+    const lead = cards.find(c => !c.hidden && !c.classList.contains('awaited'));
     cards.forEach(c => c.classList.toggle('lead', c === lead));
     grid.classList.toggle('open', every || kind !== 'all');
-    gridMore.hidden = every || kind !== 'all';
+    const have = $$('.card:not(.awaited)', grid).length;
+    gridMore.textContent = `Show all ${have} pieces`;
+    gridMore.hidden = every || kind !== 'all' || have <= FIRST;
     chips.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === kind)));
     dirty = true;
   }
   chips.forEach(b => b.addEventListener('click', () => { kind = b.dataset.show; paintGrid(); }));
   gridMore.addEventListener('click', () => {
     every = true; paintGrid();
-    const next = $('a', cards[FIRST]);
+    const next = $('a', $$('.card:not(.awaited)', grid)[FIRST]);
     if (next) next.focus({ preventScroll: true });
   });
-  paintGrid();
+  recount = () => {
+    const photos_ = $$('li:not(.awaited)', wall).length;
+    wallMore.textContent = `Show all ${photos_} photos`;
+    wallMore.hidden = wall.classList.contains('open') || photos_ <= 12;
+    paintGrid();
+  };
+  recount();
 
   /* ------------------------------------------------------------ why bamboo: typed words and a window that changes shape */
   const why = $('.why'), tw = $('.tw', why), sub = $('.why-sub', why), tabs = $$('.why-tabs button', why);
@@ -420,7 +450,7 @@
       const a = ev.target.closest('a[data-view]');
       if (!a || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       ev.preventDefault();
-      set = $$(`a[data-view="${a.dataset.view}"]`).filter(x => !x.closest('[hidden]'));
+      set = $$(`a[data-view="${a.dataset.view}"]`).filter(x => !x.closest('[hidden], .awaited'));
       paint(set.indexOf(a));
       show(viewer);
     });
