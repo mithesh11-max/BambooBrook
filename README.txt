@@ -58,8 +58,9 @@ Please check before going live
   * The WhatsApp icon at the top left opens +91 9080 654 525. Check that this number is on WhatsApp.
 
 Good to know
-  * Your work and product photos and the brochure PDF load from bamboobrook.com; they are not in this zip.
-    Keep the "images" folder and Brochure.pdf on the server when this goes live. The logo is in assets/img.
+  * Your work and product photos and the brochure PDF load from relative paths (images/ and Brochure.pdf);
+    they are not in this zip. Copy the "images" folder and Brochure.pdf into this folder before deploying
+    so the server can serve them. The logo is in assets/img.
   * The film files are about 62 MB in all, and a visitor downloads only one of the four videos: about
     21 MB on a computer and 14 MB on a phone, or 10 MB and 9 MB for the smaller film.
     It arrives in pieces, the part being looked at first. Let your host cache assets/film for a long time.
